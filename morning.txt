@@ -1,0 +1,51 @@
+                     {/* Morning Shift */}
+                     <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+                         <div className="px-4 py-3 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-100 dark:border-amber-800/50 flex justify-between items-center">
+                             <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold">
+                                 <Sun size={18} />
+                                 กะเช้า ({staffData.filter(s => (selectedDate === '' || s.date === selectedDate) && s.shift === 'เช้า').reduce((sum, s) => sum + s.headcount, 0)} คน)
+                             </div>
+                             <div className="text-sm font-bold text-amber-700 dark:text-amber-400">
+                                 รวม OT: {staffData.filter(s => (selectedDate === '' || s.date === selectedDate) && s.shift === 'เช้า').reduce((sum, s) => sum + (s.otHours * s.headcount), 0)} ชม.
+                             </div>
+                         </div>
+                         <div className="overflow-x-auto flex-1">
+                             <table className="w-full text-sm text-left">
+                                 <thead className="text-xs uppercase bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-black tracking-wider border-b border-slate-100 dark:border-slate-800">
+                                     <tr>
+                                         <th className="px-4 py-3">จำนวนคน</th>
+                                         <th className="px-4 py-3 text-center">OT (ชม.)</th>
+                                         <th className="px-4 py-3 text-center">เลิกงาน</th>
+                                         <th className="px-4 py-3 text-center">จัดการ</th>
+                                     </tr>
+                                 </thead>
+                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                     {staffData
+                                        .filter(s => (selectedDate === '' || s.date === selectedDate) && s.shift === 'เช้า')
+                                        .map(staff => (
+                                         <tr key={staff.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                                             <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-200">{staff.headcount} คน</td>
+                                             <td className="px-4 py-3 text-center">
+                                                 <select 
+                                                    value={staff.otHours}
+                                                    onChange={(e) => handleUpdateStaffOt(staff.id, Number(e.target.value))}
+                                                    className="w-24 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 font-bold focus:ring-2 focus:ring-amber-500 outline-none text-slate-900 dark:text-slate-100 cursor-pointer text-xs"
+                                                 >
+                                                    {generateOTOptions().map(option => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                 </select>
+                                             </td>
+                                             <td className="px-4 py-3 text-center font-medium text-slate-600 dark:text-slate-400">
+                                                 {getEndTimeStr(staff.shift, staff.otHours)}
+                                             </td>
+                                             <td className="px-4 py-3 text-center">
+                                                 <div className="flex items-center justify-center gap-1">
+                                                     <button 
+                                                        onClick={() => handleSwapShift(staff.id)}
+                                                        className="p-1.5 text-slate-400 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-all"
+                                                        title="สลับกะ"
+                                                     >
+                                                        <ArrowRightLeft size={14} />

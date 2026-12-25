@@ -1,0 +1,6 @@
+{
+  "name": "Remix Remix ตารางสรุปงานย้ายฟิล์ม V6",
+  "description": "แดชบอร์ดสรุปงานผลิตประจำวัน ติดตามการเบิก จ่าย งานค้าง พร้อมระบบวางข้อมูล EXCEL ระบบจัดการพนักงาน OT วันอาทิตย์ และระบบสร้างรูปรายงานโดยไม่แสดงกะดึก",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
