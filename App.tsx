@@ -9,7 +9,7 @@ import {
   CheckCircle, AlertCircle, ArrowUpDown, ClipboardPaste, X, Trash2, AlertTriangle,
   ChevronDown, ChevronRight, Maximize2, Minimize2, Info, Package, Weight, Sun, Moon, TrendingUp,
   PieChart, ListChecks, BarChart3, Truck, Camera, Percent, FileText, Users, Gauge, Zap, Clock,
-  Plus, UserPlus, Table as TableIcon, Activity, Timer, Save, ArrowRightLeft, CalendarDays, Menu, LogOut
+  Plus, UserPlus, Table as TableIcon, Activity, Timer, Save, ArrowRightLeft, CalendarDays, Menu
 } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import { ProductionData, StaffData, SortField, SortDirection, ActiveTab, isSunday } from './types';
@@ -17,7 +17,6 @@ import { mockProductionData, mockStaffData, mockSundayProductionData } from './m
 import { SundayOTView } from './SundayOTView';
 import { Sidebar } from './Sidebar';
 import { StaffManagementView } from './StaffManagementView';
-import { LoginView, AuthSession } from './LoginView';
 
 // Helper components with theme support
 const Card: React.FC<{ children: React.ReactNode, title: string, icon?: React.ReactNode, extra?: React.ReactNode, cardRef?: React.RefObject<HTMLDivElement | null>, headerVertical?: boolean }> = ({ children, title, icon, extra, cardRef, headerVertical }) => (
@@ -701,7 +700,6 @@ const MachineComparisonCard: React.FC<MachineComparisonCardProps> = ({
 };
 
 export default function App() {
-  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -709,59 +707,6 @@ export default function App() {
   const [staffSubTab, setStaffSubTab] = useState<'sunday' | 'regular' | 'all'>('sunday');
   const [chartView, setChartView] = useState<'compare' | 'grid' | 'pending' | 'picked' | 'dispatched' | 'weightPercent'>('grid');
   const [isCapturing, setIsCapturing] = useState(false);
-
-  // Verify in-memory Bearer session with backend and expire cleanly when shift token ends
-  useEffect(() => {
-    if (!authSession) return;
-    let cancelled = false;
-    const token = authSession.token;
-
-    const verifySession = async () => {
-      try {
-        const res = await fetch('/api/auth/me', {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: 'no-store',
-        });
-        if (!res.ok && !cancelled) {
-          setAuthSession(null);
-        }
-      } catch {
-        // Keep current view on transient network hiccup; next verification or logout will handle it
-      }
-    };
-
-    verifySession();
-    const remainingMs = Math.max(0, authSession.expiresAt - Date.now());
-    const expiryTimer = window.setTimeout(() => {
-      if (!cancelled) {
-        setAuthSession(null);
-      }
-    }, Math.min(remainingMs, 2147483647));
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(expiryTimer);
-    };
-  }, [authSession]);
-
-  const handleLogout = async () => {
-    const token = authSession?.token;
-    setAuthSession(null);
-    setIsMobileOpen(false);
-    setIsModalOpen(false);
-    setIsWithdrawalModalOpen(false);
-    setShowClearConfirm(false);
-    if (token) {
-      try {
-        await fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      } catch {
-        // Session cleared from memory regardless of network error
-      }
-    }
-  };
   
   // Data State - Separate for Dashboard and Sunday OT
   const [dashboardData, setDashboardData] = useState<ProductionData[]>(mockProductionData);
@@ -1487,19 +1432,6 @@ export default function App() {
   const nightStats = getStaffStats('ดึก');
   const totalStats = getStaffStats('total');
 
-  if (!authSession) {
-    return (
-      <LoginView
-        onLoginSuccess={(session) => {
-          setAuthSession(session);
-          setActiveTab('production');
-        }}
-        isDarkMode={isDarkMode}
-        setIsDarkMode={setIsDarkMode}
-      />
-    );
-  }
-
   return (
     <div className={`${isDarkMode ? 'dark' : ''} min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors duration-500`}>
       {/* App Sidebar with all menus */}
@@ -1529,8 +1461,6 @@ export default function App() {
         }}
         onOpenWithdrawalModal={() => setIsWithdrawalModalOpen(true)}
         onCaptureDashboard={() => handleCapture(dashboardRef, 'production-dashboard')}
-        currentUser={authSession.user.username}
-        onLogout={handleLogout}
       />
 
       {/* Main Content Area */}
@@ -1624,16 +1554,6 @@ export default function App() {
                   {activeTab === 'sunday_ot' ? 'วางข้อมูล OT อาทิตย์' : 'วางข้อมูล Dashboard'}
                 </span>
                 <span className="xs:hidden">วาง Excel</span>
-              </button>
-
-              <button
-                id="header-logout-btn"
-                onClick={handleLogout}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-600/90 text-slate-300 hover:text-white border border-slate-700 hover:border-rose-500 transition-all text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
-                title={`ออกจากระบบ (${authSession.user.username})`}
-              >
-                <LogOut size={16} />
-                <span className="hidden md:inline">ออกจากระบบ</span>
               </button>
             </div>
           </div>

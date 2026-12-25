@@ -3,7 +3,7 @@ import {
   LayoutDashboard, CalendarDays, Users, 
   Sun, Moon, ChevronLeft, ChevronRight, X, 
   TrendingUp, Activity, BarChart3, Table as TableIcon, Layers,
-  Clock, CheckCircle2, LogOut
+  Clock, CheckCircle2
 } from 'lucide-react';
 import { ActiveTab, StaffData, isSunday } from './types';
 
@@ -27,8 +27,6 @@ interface SidebarProps {
   onClearData?: (target: 'dashboard' | 'sunday') => void;
   onOpenWithdrawalModal?: () => void;
   onCaptureDashboard?: () => void;
-  currentUser?: string;
-  onLogout?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -47,8 +45,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   dashboardCount,
   sundayCount,
   staffCount,
-  currentUser,
-  onLogout,
 }) => {
   const handleNavClick = (tab: ActiveTab) => {
     setActiveTab(tab);
@@ -494,30 +490,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             )}
           </button>
-
-          {/* Logout button */}
-          {onLogout && (
-            <button
-              id="sidebar-logout-btn"
-              onClick={onLogout}
-              className="w-full flex items-center justify-between p-2 rounded-xl text-xs font-bold text-rose-300 hover:text-white hover:bg-rose-600/20 border border-transparent hover:border-rose-500/30 transition-colors cursor-pointer"
-              title="ออกจากระบบ"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 shrink-0">
-                  <LogOut size={16} />
-                </div>
-                {(!isCollapsed || isMobileOpen) && (
-                  <span className="font-semibold truncate">ออกจากระบบ</span>
-                )}
-              </div>
-              {(!isCollapsed || isMobileOpen) && currentUser && (
-                <span className="font-mono text-[10px] text-slate-400 truncate max-w-[90px]">
-                  {currentUser}
-                </span>
-              )}
-            </button>
-          )}
 
           {/* Date info */}
           {(!isCollapsed || isMobileOpen) && (
